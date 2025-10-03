@@ -1,13 +1,14 @@
 # Pomodoro Bash Timer
 
 A minimal, dependency-light Pomodoro timer implemented as a Bash script. It
-alternates between a 25‑minute focus session and a 5‑minute break indefinitely,
-displaying a live progress bar and sending a desktop notification when each
-timer ends.
+alternates between focus sessions and breaks indefinitely, displaying a live
+progress bar and sending a desktop notification when each timer ends. Durations
+are customizable via command-line arguments.
 
 ## Features
 
-- 25/5 classic Pomodoro cycle (loops forever)
+- Customizable study and break durations (defaults: 25/5 minutes)
+- Classic Pomodoro cycle (loops forever)
 - Textual progress bar with elapsed vs total time
 - Desktop notifications via `notify-send`
 - Pause gate between sessions (press Enter to continue)
@@ -37,10 +38,23 @@ chmod +x pomodoro.sh
 
 ## Usage
 
-Run directly:
+Run with default durations (25 min study, 5 min break):
 
 ```bash
 ./pomodoro.sh
+```
+
+Customize study and break times:
+
+```bash
+./pomodoro.sh -s 30 -b 10    # 30 min study, 10 min break
+./pomodoro.sh --study 50 --break 15
+```
+
+View help:
+
+```bash
+./pomodoro.sh -h
 ```
 
 Press `Ctrl+C` at any time to exit the loop.
@@ -68,34 +82,39 @@ Reload your shell or `source ~/.bashrc`, then run:
 pomo
 ```
 
-### Customizing Durations (Manual Edit for Now)
+### Command-Line Options
 
-Currently durations are fixed (25 min focus, 5 min break). To change them,
-adjust the calls inside `pomodoro.sh`:
-
-```bash
-bar $(minutes 25) "Get ready to relax! Press Enter to start..."
-bar $(minutes 5)  "Get ready to focus! Press Enter to start..."
-```
-
-You could, for example, make them `50` and `10` for a 50/10 cycle.
+- `-s, --study MINUTES` - Set study/focus time (default: 25)
+- `-b, --break MINUTES` - Set break time (default: 5)
+- `-h, --help` - Display usage information
 
 ## How It Works
 
-- `minutes()` converts minutes to seconds.
-- `bar()` renders a proportional progress bar updating each second.
-- After each phase finishes it sends a notification and waits for Enter before
-  starting the next phase.
-- Infinite loop alternates focus and break.
+- **Argument parsing**: The script uses a `while` loop with a `case` statement
+  to parse command-line arguments. It checks for `-s`/`--study` and
+  `-b`/`--break` flags, storing values in `STUDY_TIME` and `BREAK_TIME`
+  variables (defaults: 25 and 5). The `shift 2` command skips both the flag and
+  its value.
+- **minutes()**: Converts minutes to seconds by multiplying by 60.
+- **format_time()**: Converts seconds back to a readable format (e.g., "5m
+  30s").
+- **bar()**: Renders a proportional progress bar that updates every second.
+  Calculates the percentage completed, fills the bar accordingly, and displays
+  elapsed/total time.
+- **pomodoro() & relax()**: Wrapper functions that call `bar()` with the
+  appropriate duration (passed as arguments) and prompt message.
+- **Main loop**: After parsing arguments, an infinite `while true` loop
+  alternates between calling `pomodoro $STUDY_TIME` and `relax $BREAK_TIME`,
+  waiting for Enter after each phase completes.
 
 ## Possible Improvements
 
-- Add CLI flags: `-w 25 -b 5 -n` (work, break, no-pause)
 - Optional sound alert
 - Config file (`~/.config/pomodoro.conf`)
 - Session counter + summary on exit
 - Colored bar segments (focus vs break) using ANSI colors
 - Option to log completed sessions to a file
+- Add `-n` / `--no-pause` flag to skip the Enter prompt between sessions
 
 ## License
 

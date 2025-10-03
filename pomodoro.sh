@@ -38,16 +38,42 @@ bar() {
 }
 
 pomodoro() {
-  bar $(minutes 25) "Get ready to relax! Press Enter to start..."
+  bar $(minutes $1) "Get ready to relax! Press Enter to start..."
 }
 
 relax() {
-  bar $(minutes 5) "Get ready to focus! Press Enter to start..."
+  bar $(minutes $1) "Get ready to focus! Press Enter to start..."
 }
 
 trap 'echo -e "\nHave a great day!"; exit 0' INT
 
+STUDY_TIME=25
+BREAK_TIME=5
+
+while [[ $# -gt 0 ]]; do
+  case $1 in
+  -s | --study)
+    STUDY_TIME="$2"
+    shift 2
+    ;;
+  -b | --break)
+    BREAK_TIME="$2"
+    shift 2
+    ;;
+  -h | --help)
+    echo "Usage: $0 [-s STUDY_MINUTES] [-b BREAK_MINUTES]"
+    echo "  -s, --study  Study time in minutes (default: 25)"
+    echo "  -b, --break  Break time in minutes (default: 5)"
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1"
+    exit 1
+    ;;
+  esac
+done
+
 while true; do
-  pomodoro
-  relax
+  pomodoro $STUDY_TIME
+  relax $BREAK_TIME
 done
