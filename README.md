@@ -31,7 +31,7 @@ skipped.
 Clone or copy the single script:
 
 ```bash
-git clone https://github.com/Biri0/bash-pomodoro
+git clone https://github.com/rfmariano/bash-pomodoro
 cd pomodoro
 chmod +x pomodoro.sh
 ```
